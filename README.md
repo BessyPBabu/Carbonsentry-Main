@@ -6,7 +6,7 @@
 
 *Automating regulatory compliance across value chains — from document ingestion to verified emission reporting.*
 
-[![Live Demo](https://img.shields.io/badge/Demo-carbonsentry.bessypbabu.online-2ea44f?style=for-the-badge)](https://carbonsentry.bessypbabu.online)
+[![Live Demo](https://img.shields.io/badge/Live-carbonsentry.bessypbabu.online-2ea44f?style=for-the-badge)](https://carbonsentry.bessypbabu.online)
 [![Frontend](https://img.shields.io/badge/GitHub-Frontend-0969da?style=for-the-badge&logo=github)](https://github.com/BessyPBabu/Carbonsentry-frontend.git)
 [![Backend](https://img.shields.io/badge/GitHub-Backend-0969da?style=for-the-badge&logo=github)](https://github.com/BessyPBabu/Carbonsentry-backend.git)
 [![Video Pitch](https://img.shields.io/badge/Watch-Project%20Demo-FF0000?style=for-the-badge&logo=youtube)](#INSERT_YOUTUBE_LINK_HERE)
