@@ -211,7 +211,7 @@ graph TD
 | M9 | Communication | Officer + Vendor | In-platform vendor chat tied to vendor detail view |
 | M10 | Audit & Traceability | System | Immutable log of all user, AI, and system actions |
 | M11 | Reporting | Officer + Admin + Viewer | Submit, approve, view, and download compliance reports |
-| — | Observability | Admin | Prometheus metrics + Grafana AI performance dashboards |
+
 
 ---
 
@@ -227,7 +227,7 @@ graph TD
 | Submit compliance reports | — | ✓ | — |
 | Approve compliance reports | ✓ | — | — |
 | View reports & dashboards | ✓ | ✓ | ✓ |
-| AI monitoring (Prometheus/Grafana) | ✓ | — | — |
+
 
 ---
 
@@ -283,7 +283,6 @@ Upload received
 | Database | PostgreSQL | Org-isolated relational data store |
 | AI Engine | Google Gemini 2.5 Flash (via LangChain) | Document classification & extraction |
 | Task Queue | Celery + Redis | Async validation pipeline with time limits |
-| Observability | Prometheus, Grafana | Real-time AI pipeline monitoring |
 | Hosting | Vercel (frontend), Render (backend) | Cloud deployment |
 
 ---
