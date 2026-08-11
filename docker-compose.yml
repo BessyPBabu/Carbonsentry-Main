@@ -1,0 +1,92 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: carbonsentry_db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    expose:
+      - "5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: carbonsentry_redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+
+  web:
+    build: ./backend
+    container_name: carbonsentry_web
+    entrypoint: ["./entrypoint.sh", "web"]
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+    restart: unless-stopped
+    expose:
+      - "8000"
+
+  celery_worker:
+    build: ./backend
+    container_name: carbonsentry_celery
+    entrypoint: ["./entrypoint.sh", "celery"]
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - media_data:/app/media
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: carbonsentry_frontend
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: carbonsentry_prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=15d'
+    restart: unless-stopped
+    expose:
+      - "9090"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: carbonsentry_grafana
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  media_data:
+  static_data:
+  prometheus_data:
+  grafana_data:
