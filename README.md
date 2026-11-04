@@ -299,7 +299,7 @@ The stack runs from `docker-compose.yml` on a single AWS EC2 instance:
 | `celery_beat` | Celery's built-in scheduler: marks overdue documents expired daily at 00:30 UTC and sends expiry reminders daily at 03:30 UTC |
 | `frontend` | Built React app served by nginx |
 | `db`, `redis` | PostgreSQL and Redis, internal only |
-| `prometheus`, `grafana` | Metrics scraping and dashboards (Grafana is reached through nginx at `/grafana/`) |
+| `prometheus`, `grafana` | Metrics scraping and dashboards (Grafana is served from the `/grafana/` sub-path through nginx, anonymous access is disabled and the admin panel embeds it in an iframe) |
 | `nginx` | Public reverse proxy on ports 80 and 443 |
 
 TLS certificates come from Let's Encrypt. The `nginx/nginx.conf` in this repo is the HTTP-only routing config; the production server's certificate and HTTPS settings are managed on the server.
