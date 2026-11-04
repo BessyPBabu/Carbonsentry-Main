@@ -39,12 +39,18 @@ services:
     container_name: carbonsentry_celery
     entrypoint: ["./entrypoint.sh", "celery"]
     env_file: .env
+    environment:
+      - PROMETHEUS_MULTIPROC_DIR=/tmp/prometheus_multiproc
     depends_on:
       - db
       - redis
     volumes:
       - media_data:/app/media
+    tmpfs:
+      - /tmp/prometheus_multiproc
     restart: unless-stopped
+    expose:
+      - "9808"
 
   celery_beat:
     build: ./backend
