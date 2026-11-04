@@ -46,6 +46,16 @@ services:
       - media_data:/app/media
     restart: unless-stopped
 
+  celery_beat:
+    build: ./backend
+    container_name: carbonsentry_celery_beat
+    entrypoint: ["./entrypoint.sh", "beat"]
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
   frontend:
     build: ./frontend
     container_name: carbonsentry_frontend
