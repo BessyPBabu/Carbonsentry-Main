@@ -9,7 +9,7 @@
 [![Live Demo](https://img.shields.io/badge/Live-carbonsentry.bessypbabu.online-2ea44f?style=for-the-badge)](https://carbonsentry.bessypbabu.online)
 [![Frontend](https://img.shields.io/badge/GitHub-Frontend-0969da?style=for-the-badge&logo=github)](https://github.com/BessyPBabu/Carbonsentry-frontend.git)
 [![Backend](https://img.shields.io/badge/GitHub-Backend-0969da?style=for-the-badge&logo=github)](https://github.com/BessyPBabu/Carbonsentry-backend.git)
-[![Video Pitch](https://img.shields.io/badge/Watch-Project%20Demo-FF0000?style=for-the-badge&logo=youtube)](#INSERT_YOUTUBE_LINK_HERE)
+[![Video Pitch](https://img.shields.io/badge/Watch-Project%20Demo-FF0000?style=for-the-badge&logo=youtube)](#INSERT_YOUTUBE_LINK_HERE) <!-- TODO: add the YouTube demo link -->
 
 </div>
 
@@ -278,12 +278,33 @@ Upload received
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Frontend | React.js, Tailwind CSS | Role-specific SPA dashboards |
-| Backend | Python, Django REST Framework | Business logic, API, Celery task queue |
-| Database | PostgreSQL | Org-isolated relational data store |
+| Frontend | React 19, Vite, Tailwind CSS 4, Recharts | Role-specific SPA dashboards |
+| Backend | Python, Django 5, Django REST Framework | Business logic and REST API |
+| Realtime | Django Channels, Daphne (ASGI) | WebSocket chat and live updates |
+| Database | PostgreSQL 16 | Org-isolated relational data store |
 | AI Engine | Google Gemini 2.5 Flash (via LangChain) | Document classification & extraction |
-| Task Queue | Celery + Redis | Async validation pipeline with time limits |
-| Hosting | Vercel (frontend), Render (backend) | Cloud deployment |
+| Task Queue | Celery + Redis | Async validation pipeline, `celery_worker` for jobs, `celery_beat` for the daily schedule |
+| Reports | ReportLab | Compliance report PDFs |
+| Monitoring | Prometheus, Grafana | Django `/metrics` scraping and provisioned AI-pipeline dashboards |
+| Hosting | AWS EC2, Docker Compose, nginx, Let's Encrypt | Containerised deployment behind an nginx reverse proxy |
+
+## Deployment
+
+The stack runs from `docker-compose.yml` on a single AWS EC2 instance:
+
+| Service | Role |
+|---|---|
+| `web` | Django served by Daphne on port 8000 (internal) |
+| `celery_worker` | Runs document validation and email tasks |
+| `celery_beat` | Celery's built-in scheduler: marks overdue documents expired daily at 00:30 UTC and sends expiry reminders daily at 03:30 UTC |
+| `frontend` | Built React app served by nginx |
+| `db`, `redis` | PostgreSQL and Redis, internal only |
+| `prometheus`, `grafana` | Metrics scraping and dashboards (Grafana is reached through nginx at `/grafana/`) |
+| `nginx` | Public reverse proxy on ports 80 and 443 |
+
+TLS certificates come from Let's Encrypt. The `nginx/nginx.conf` in this repo is the HTTP-only routing config; the production server's certificate and HTTPS settings are managed on the server.
+
+After a deploy that changes models, run `docker compose exec web python manage.py migrate`. After changing how emissions are counted, run `docker compose exec web python manage.py recalculate_risk --dry-run` and then without `--dry-run`.
 
 ---
 
@@ -345,7 +366,7 @@ CarbonSentry is designed against the 2026 enforcement landscape:
 | Live platform | [carbonsentry.bessypbabu.online](https://carbonsentry.bessypbabu.online) |
 | Frontend code | [github.com/BessyPBabu/Carbonsentry-frontend](https://github.com/BessyPBabu/Carbonsentry-frontend.git) |
 | Backend code | [github.com/BessyPBabu/Carbonsentry-backend](https://github.com/BessyPBabu/Carbonsentry-backend.git) |
-| Video demo | [YouTube](#INSERT_YOUTUBE_LINK_HERE) |
+| Video demo | TODO: YouTube link to be added |
 
 ---
 
