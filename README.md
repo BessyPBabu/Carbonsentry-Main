@@ -285,7 +285,7 @@ Upload received
 | AI Engine | Google Gemini 2.5 Flash (via LangChain) | Document classification & extraction |
 | Task Queue | Celery + Redis | Async validation pipeline, `celery_worker` for jobs, `celery_beat` for the daily schedule |
 | Reports | ReportLab | Compliance report PDFs |
-| Monitoring | Prometheus, Grafana | Scrapes Django `/metrics` and the Celery worker's metrics (port 9808, internal only); provisioned AI-pipeline dashboards |
+| Monitoring | Prometheus, Grafana | Scrapes Django `/metrics` (including review queue and processing counts read at scrape time) and the Celery worker's metrics (port 9808, internal only); provisioned AI-pipeline dashboards |
 | Hosting | AWS EC2, Docker Compose, nginx, Let's Encrypt | Containerised deployment behind an nginx reverse proxy |
 
 ## Deployment
