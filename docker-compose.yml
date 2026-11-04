@@ -84,6 +84,37 @@ services:
     expose:
       - "9090"
 
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: carbonsentry_node_exporter
+    command:
+      - '--path.rootfs=/host'
+      - '--collector.disable-defaults'
+      - '--collector.cpu'
+      - '--collector.meminfo'
+      - '--collector.filesystem'
+      - '--collector.loadavg'
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    mem_limit: 64m
+    restart: unless-stopped
+    expose:
+      - "9100"
+
+  redis_exporter:
+    image: oliver006/redis_exporter:v1.62.0
+    container_name: carbonsentry_redis_exporter
+    environment:
+      - REDIS_ADDR=redis://redis:6379
+      - REDIS_EXPORTER_CHECK_SINGLE_KEYS=db0=celery
+    depends_on:
+      - redis
+    mem_limit: 32m
+    restart: unless-stopped
+    expose:
+      - "9121"
+
   grafana:
     image: grafana/grafana:11.1.0
     container_name: carbonsentry_grafana
