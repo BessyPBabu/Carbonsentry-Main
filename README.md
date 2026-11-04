@@ -6,7 +6,6 @@
 
 *Automating regulatory compliance across value chains — from document ingestion to verified emission reporting.*
 
-[![Live Demo](https://img.shields.io/badge/Live-carbonsentry.bessypbabu.online-2ea44f?style=for-the-badge)](https://carbonsentry.bessypbabu.online)
 [![Frontend](https://img.shields.io/badge/GitHub-Frontend-0969da?style=for-the-badge&logo=github)](https://github.com/BessyPBabu/Carbonsentry-frontend.git)
 [![Backend](https://img.shields.io/badge/GitHub-Backend-0969da?style=for-the-badge&logo=github)](https://github.com/BessyPBabu/Carbonsentry-backend.git)
 [![Video Pitch](https://img.shields.io/badge/Watch-Project%20Demo-FF0000?style=for-the-badge&logo=youtube)](#INSERT_YOUTUBE_LINK_HERE) <!-- TODO: add the YouTube demo link -->
@@ -286,11 +285,28 @@ Upload received
 | Task Queue | Celery + Redis | Async validation pipeline, `celery_worker` for jobs, `celery_beat` for the daily schedule |
 | Reports | ReportLab | Compliance report PDFs |
 | Monitoring | Prometheus, Grafana | Scrapes Django `/metrics` (including review queue and processing counts read at scrape time) and the Celery worker's metrics (port 9808, internal only); provisioned AI-pipeline dashboards |
-| Hosting | AWS EC2, Docker Compose, nginx, Let's Encrypt | Containerised deployment behind an nginx reverse proxy |
+| Hosting | Docker Compose, nginx (deployable to AWS EC2 with Let's Encrypt) | Containerised stack behind an nginx reverse proxy |
+
+## Run locally
+
+```bash
+cp .env.example .env            # then fill in the placeholders (DB password, secret key, Gemini key, Grafana admin password)
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py sample_data
+```
+
+- App: http://localhost
+- Grafana: http://localhost/grafana/ (log in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`)
+- Everything else (database, Redis, Celery, Prometheus and the exporters) stays on the internal Docker network.
+
+Environment variables are listed in `.env.example`.
+
+---
 
 ## Deployment
 
-The stack runs from `docker-compose.yml` on a single AWS EC2 instance:
+The stack runs from `docker-compose.yml`. The architecture is deployable to AWS EC2 with Docker Compose, nginx and Let's Encrypt (previously deployed); there is no live deployment at the moment.
 
 | Service | Role |
 |---|---|
@@ -303,7 +319,7 @@ The stack runs from `docker-compose.yml` on a single AWS EC2 instance:
 | `prometheus`, `grafana` | Metrics scraping and dashboards (Grafana is served from the `/grafana/` sub-path through nginx, anonymous access is disabled and the admin panel embeds it in an iframe) |
 | `nginx` | Public reverse proxy on ports 80 and 443 |
 
-TLS certificates come from Let's Encrypt. The `nginx/nginx.conf` in this repo is the HTTP-only routing config; the production server's certificate and HTTPS settings are managed on the server.
+When deployed on a server, TLS certificates come from Let's Encrypt. The `nginx/nginx.conf` in this repo is the HTTP-only routing config used locally; certificate and HTTPS settings belong to the server it is deployed on.
 
 After a deploy that changes models, run `docker compose exec web python manage.py migrate`. After changing how emissions are counted, run `docker compose exec web python manage.py recalculate_risk --dry-run` and then without `--dry-run`.
 
@@ -364,7 +380,6 @@ CarbonSentry is designed against the 2026 enforcement landscape:
 
 | | |
 |---|---|
-| Live platform | [carbonsentry.bessypbabu.online](https://carbonsentry.bessypbabu.online) |
 | Frontend code | [github.com/BessyPBabu/Carbonsentry-frontend](https://github.com/BessyPBabu/Carbonsentry-frontend.git) |
 | Backend code | [github.com/BessyPBabu/Carbonsentry-backend](https://github.com/BessyPBabu/Carbonsentry-backend.git) |
 | Video demo | TODO: YouTube link to be added |
