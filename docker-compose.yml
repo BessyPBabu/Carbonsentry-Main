@@ -24,6 +24,9 @@ services:
     container_name: carbonsentry_web
     entrypoint: ["./entrypoint.sh", "web"]
     env_file: .env
+    environment:
+      # Docker's private ranges: X-Forwarded-For is only believed when it comes from nginx
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-172.16.0.0/12,192.168.0.0/16}
     depends_on:
       - db
       - redis
