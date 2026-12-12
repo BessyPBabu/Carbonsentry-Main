@@ -1,4 +1,5 @@
 {
+  "uid": "carbonsentry-ai",
   "title": "CarbonSentry AI Pipeline",
   "timezone": "utc",
   "schemaVersion": 39,
@@ -263,6 +264,95 @@
         {
           "expr": "sum(redis_key_size{key=\"celery\"})",
           "legendFormat": "queued tasks"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Stuck Validations (>15 min)",
+      "type": "stat",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 37
+      },
+      "targets": [
+        {
+          "expr": "max(carbonsentry_validations_stuck)",
+          "legendFormat": "stuck"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Validations Started by Document Type (1h)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 6,
+        "y": 37
+      },
+      "targets": [
+        {
+          "expr": "sum by (document_type) (increase(carbonsentry_validations_started_total[1h]))",
+          "legendFormat": "{{document_type}}"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Failed / Review by Document Type (1h)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 37
+      },
+      "targets": [
+        {
+          "expr": "sum by (document_type, status) (increase(carbonsentry_validations_total{status=~\"failed|manual_review\"}[1h]))",
+          "legendFormat": "{{document_type}} {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Gemini Retries and Fallback Use",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 45
+      },
+      "targets": [
+        {
+          "expr": "sum by (step) (rate(carbonsentry_gemini_retries_total[5m]))",
+          "legendFormat": "retries {{step}}"
+        },
+        {
+          "expr": "sum by (step) (rate(carbonsentry_gemini_fallback_total[5m]))",
+          "legendFormat": "fallback {{step}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Gemini Error Ratio",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 45
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(carbonsentry_gemini_calls_total{success=\"false\"}[5m])) / clamp_min(sum(rate(carbonsentry_gemini_calls_total[5m])), 1e-9)",
+          "legendFormat": "error ratio"
         }
       ]
     }
