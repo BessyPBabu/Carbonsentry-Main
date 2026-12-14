@@ -1,0 +1,39 @@
+groups:
+  - name: carbonsentry_ai
+    rules:
+      - alert: AIValidationFailureRateHigh
+        expr: |
+          sum(rate(carbonsentry_validations_total{status="failed"}[15m]))
+            / clamp_min(sum(rate(carbonsentry_validations_total[15m])), 1e-9) > 0.2
+          and sum(increase(carbonsentry_validations_total[15m])) >= 5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20% of AI validations are failing"
+
+      - alert: AIValidationsStuck
+        expr: max(carbonsentry_validations_stuck) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Validations have been stuck in processing for more than 15 minutes"
+
+      - alert: GeminiErrorsSpiking
+        expr: sum(rate(carbonsentry_gemini_calls_total{success="false"}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Gemini API errors are spiking"
+
+  - name: carbonsentry_targets
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Scrape target {{ $labels.job }} ({{ $labels.instance }}) is down"
