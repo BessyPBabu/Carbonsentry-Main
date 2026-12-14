@@ -2,3 +2,5 @@ backend/
 frontend/
 .env
 *.env.local
+claude-agents/
+.claude/
